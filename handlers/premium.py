@@ -40,17 +40,24 @@ async def premium_home(cb: CallbackQuery, session: AsyncSession, db_user: User, 
 
 
 async def payment_instructions(s: AsyncSession) -> str:
-    card = await get_setting(s, "payment_card")
-    holder = await get_setting(s, "payment_holder")
-    note = await get_setting(s, "payment_note")
+    card = settings.PAYMENT_CARD or await get_setting(s, "payment_card")
+    holder = settings.PAYMENT_HOLDER or await get_setting(s, "payment_holder")
+    note = settings.PAYMENT_NOTE or await get_setting(s, "payment_note")
+
     if not card:
-        return ("⚠️ <i>To'lov rekvizitlari hali sozlanmagan. Iltimos, keyinroq urinib ko'ring "
-                "yoki administrator bilan bog'laning.</i>")
+        return (
+            "⚠️ <i>To'lov rekvizitlari hali sozlanmagan. "
+            "Administrator bilan bog'laning.</i>"
+        )
+
     out = f"💳 Karta: <code>{esc(card)}</code>"
+
     if holder:
-        out += f"\n👤 Egasi: <b>{esc(holder)}</b>"
+        out += f"\n👤 Karta egasi: <b>{esc(holder)}</b>"
+
     if note:
-        out += f"\n📝 {esc(note)}"
+        out += f"\n📝 Izoh: <b>{esc(note)}</b>"
+
     return out
 
 
